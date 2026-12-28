@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@fontsource-variable/anek-latin/wdth.css";
+@import "@fontsource-variable/anek-devanagari/wdth.css";
+@import "@fontsource/hind/latin-400.css";
+@import "@fontsource/hind/latin-500.css";
+@import "@fontsource/hind/latin-600.css";
+
+@source "..";
+@custom-variant light (&:where([data-theme=light], [data-theme=light] *));
+
+@theme {
+  --color-black: #080812; --color-purple: #7028e8; --color-magenta: #ff2d95; --color-blue: #245bff; --color-violet: #9747ff; --color-cyan: #19d9f2; --color-white: #ffffff; --color-yellow: #ffe341;
+}
+@theme inline {
+  --color-ground: var(--ground); --color-raised: var(--raised); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line); --color-pop: var(--pop); --color-hint: var(--hint);
+}
+@theme {
+  --font-display: "Anek Latin Variable", "Anek Devanagari Variable", system-ui, sans-serif;
+  --font-sans: "Hind", system-ui, sans-serif;
+  --font-deva: "Anek Devanagari Variable", sans-serif;
+  --radius-photo: 10px; --radius-panel: 28px;
+}
+/* Roles, not raw colours. Components only use these plus the eight brand hues. */
+:root, [data-theme="dark"] {
+  --ground: #080812; --raised: #12101f; --ink: #ffffff; --soft: #b9b5d0; --line: rgb(255 255 255 / 0.14);
+  --pop: #ff6db6;   /* magenta, lifted until it reads as text on black */
+  --hint: #19d9f2;
+  --glass-a: rgb(255 255 255 / 0.13); --glass-b: rgb(255 255 255 / 0.05); --glass-edge: rgb(255 255 255 / 0.18); --glass-lit: rgb(255 255 255 / 0.32); --glass-drop: rgb(0 0 0 / 0.55); --glass-solid: #1a1630;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --ground: #f3effd; --raised: #ffffff; --ink: #080812; --soft: #544e6e; --line: rgb(8 8 18 / 0.13); --pop: #c4106a; --hint: #1a47d6;
+  --glass-a: rgb(255 255 255 / 0.82); --glass-b: rgb(255 255 255 / 0.5); --glass-edge: rgb(255 255 255 / 0.95); --glass-lit: #fff; --glass-drop: rgb(66 24 140 / 0.2); --glass-solid: #ffffff;
+  color-scheme: light;
+}
+@layer base {
+  * { border-color: var(--line); }
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.55; min-height: 100dvh; overflow-x: clip; }
+  h1, h2, h3, .display { font-family: var(--font-display); font-weight: 750; font-stretch: 112%; line-height: 0.98; letter-spacing: -0.025em; text-wrap: balance; }
+  h3 { line-height: 1.12; letter-spacing: -0.012em; }
+  p { text-wrap: pretty; }
+  .grid > *, .flex > * { min-width: 0; }
+  button, [role="button"], a { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-cyan); outline-offset: 3px; border-radius: 8px; }
+  ::selection { background: #ff2d95; color: #fff; }
+}
+@utility glass {
+  background: linear-gradient(150deg, var(--glass-a), var(--glass-b) 60%);
+  backdrop-filter: blur(22px) saturate(165%); -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-lit), inset 0 -1px 0 rgb(255 255 255 / 0.05), 0 24px 60px -28px var(--glass-drop);
+}
+/* Denser glass for text-heavy surfaces and anything over a photo. */
+@utility glass-deep {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--glass-solid) 80%, transparent), color-mix(in srgb, var(--glass-solid) 64%, transparent));
+  backdrop-filter: blur(30px) saturate(170%); -webkit-backdrop-filter: blur(30px) saturate(170%);
+  border: 1px solid var(--glass-edge); box-shadow: inset 0 1px 0 var(--glass-lit), 0 30px 80px -30px var(--glass-drop);
+}
+@utility g-brand { background-image: linear-gradient(100deg, #7028e8, #d81f86 60%, #9747ff); }
+@utility g-dusk { background-image: linear-gradient(160deg, #080812 8%, #7028e8 62%, #ff2d95); }
+@utility g-ice { background-image: linear-gradient(110deg, #245bff, #9747ff 55%, #19d9f2); }
+@utility g-party { background-image: linear-gradient(115deg, #7028e8, #ff2d95 62%, #ffe341); }
+@utility wrap { width: min(1240px, 100% - 2.5rem); margin-inline: auto; }
+@supports not (backdrop-filter: blur(1px)) { .glass, .glass-deep { background: var(--glass-solid); } }
+@media (prefers-reduced-transparency: reduce) { .glass, .glass-deep { background: var(--glass-solid); backdrop-filter: none; } }
+
+.blob { position: absolute; border-radius: 50%; filter: blur(80px); pointer-events: none; will-change: transform; }
+@keyframes drift { 50% { transform: translate3d(6%, -8%, 0) scale(1.14); } }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.drift { animation: drift 26s ease-in-out infinite; }
+.turn { animation: turn 140s linear infinite; transform-origin: center; will-change: transform; }
+.skeleton { background: linear-gradient(90deg, var(--glass-b), var(--glass-a), var(--glass-b)); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+.masonry { columns: 2; column-gap: 8px; } .masonry > * { break-inside: avoid; margin-bottom: 8px; }
+@media (min-width: 640px) { .masonry { columns: 3; column-gap: 12px; } .masonry > * { margin-bottom: 12px; } }
+@media (min-width: 1024px) { .masonry { columns: 4; } } @media (min-width: 1700px) { .masonry { columns: 6; } }
+.scene > svg { display: block; width: 100%; height: 100%; }
+.no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; } html { scroll-behavior: auto; } }

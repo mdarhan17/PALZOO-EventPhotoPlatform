@@ -1,0 +1,36 @@
+# Whole stack on one machine: docker compose -f infrastructure/docker-compose.yml up --build
+name: palzoo
+x-api: &api
+  build: { context: .., dockerfile: infrastructure/backend.Dockerfile }
+  environment: &env
+    NODE_ENV: development
+    MONGODB_URI: mongodb://mongo:27017/palzoo
+    REDIS_URL: redis://redis:6379
+    AI_SERVICE_URL: http://ai:8000
+    AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-ai-token}
+    WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:8080}
+    LOCAL_STORAGE_DIR: /data
+  volumes: [media:/data]
+  depends_on: [mongo, redis, ai]
+services:
+  web:
+    build: { context: .., dockerfile: infrastructure/frontend.Dockerfile }
+    ports: ["8080:80"]
+    depends_on: [api]
+  api:
+    <<: *api
+    environment: { <<: *env, RUN_WORKER_IN_API: "false" }
+  worker:
+    <<: *api
+    command: node dist/worker.js
+  ai:
+    build: ../ai-service
+    environment:
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-ai-token}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  mongo:
+    image: mongo:8
+    volumes: [db:/data/db]
+  redis:
+    image: redis:7-alpine
+volumes: { db: {}, media: {} }

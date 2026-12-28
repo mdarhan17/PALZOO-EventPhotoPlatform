@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-preview
+.env
+.storage
+__pycache__
+.pytest_cache
+*.log
+ai-service/models/*
+!ai-service/models/.gitkeep

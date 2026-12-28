@@ -1,0 +1,13 @@
+import http from "node:http";
+import mongoose from "mongoose";
+import { createApp } from "./app";
+import { config } from "./config";
+import { log } from "./lib/logger";
+import { startSockets } from "./lib/sockets";
+import { startWorker } from "./services/queue";
+await mongoose.connect(config.MONGODB_URI);
+const server = http.createServer(createApp());
+const io = startSockets(server);
+if (config.RUN_WORKER_IN_API) startWorker();
+server.listen(config.PORT, () => log.info(`API on ${config.API_ORIGIN}, docs at /api/docs, storage=${config.STORAGE_DRIVER}, queue=${config.REDIS_URL ? "redis" : "in-process"}, ai=${config.AI_SERVICE_URL ?? "off"}`));
+for (const sig of ["SIGTERM", "SIGINT"] as const) process.on(sig, () => { io.close(); server.close(() => mongoose.disconnect().then(() => process.exit(0))); setTimeout(() => process.exit(1), 8000).unref(); });

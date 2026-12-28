@@ -1,0 +1,1 @@
+{ "Rules": [{ "ID": "drop-unfinished-uploads", "Status": "Enabled", "Filter": {}, "AbortIncompleteMultipartUpload": { "DaysAfterInitiation": 4 } }] }

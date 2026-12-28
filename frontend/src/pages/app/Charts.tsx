@@ -1,0 +1,12 @@
+import { useState, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Chips } from "@/components/ui";
+type Day = { day: string; scans: number; uploads: number; downloads: number };
+export const Figures = ({ items }: { items: (readonly [string, ReactNode, string?] | [string, ReactNode, string?])[] }) => <dl className="glass grid grid-cols-2 overflow-hidden rounded-panel sm:grid-cols-3">{items.map(([k, v, h]) => <div key={k} className="-mb-px -mr-px border-b border-r border-line p-5 sm:p-7"><dt className="text-soft">{k}</dt><dd className="display mt-2 text-[clamp(2rem,4.4vw,3.25rem)] tabular-nums">{typeof v === "number" ? v.toLocaleString("en-IN") : v}</dd>{h && <p className="mt-1 text-[.95rem] text-soft">{h}</p>}</div>)}</dl>;
+/** One measure at a time: scans, uploads and downloads differ too much in size to share an axis honestly. */
+export function Days({ days }: { days: Day[] }) {
+  const [k, setK] = useState<"scans" | "uploads" | "downloads">("uploads"), top = Math.max(1, ...days.map((d) => d[k])), sum = days.reduce((s, d) => s + d[k], 0), f = (d: string, o: Intl.DateTimeFormatOptions) => new Date(d + "T12:00:00").toLocaleDateString("en-IN", o);
+  return <section className="glass rounded-panel p-5 sm:p-7"><div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h3 className="text-2xl">{sum.toLocaleString("en-IN")} {sum === 1 ? k.slice(0, -1) : k} in 14 days</h3><Chips label="Measure" value={k} onChange={setK} options={[{ value: "uploads", label: "Uploads" }, { value: "scans", label: "Scans" }, { value: "downloads", label: "Downloads" }]} /></div>
+    <div className="flex h-56 items-end gap-1.5 border-b border-line sm:gap-2.5" role="img" aria-label={`${k} per day: ${days.map((d) => `${f(d.day, { day: "numeric", month: "short" })} ${d[k]}`).join(", ")}`}>{days.map((d) => <div key={d.day} title={`${f(d.day, { day: "numeric", month: "short" })}: ${d[k]}`} className="group flex h-full flex-1 flex-col items-center justify-end"><span className={cn("mb-1 text-sm tabular-nums", d[k] === top ? "" : "opacity-0 group-hover:opacity-100")}>{d[k]}</span><div className={cn("w-full rounded-t-md bg-magenta", !d[k] && "bg-ink/15")} style={{ height: `${Math.max(1.2, (d[k] / top) * 86)}%` }} /></div>)}</div>
+    <div className="mt-2 flex justify-between text-soft"><span>{f(days[0]!.day, { day: "numeric", month: "short" })}</span><span>Today</span></div></section>;
+}
